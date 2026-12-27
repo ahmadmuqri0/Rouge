@@ -9,6 +9,7 @@ target_compile_options(engine PUBLIC $<$<C_COMPILER_ID:Clang>:-fdeclspec>)
 
 target_compile_definitions(engine PRIVATE REXPORT $<$<CONFIG:Debug>:_DEBUG>)
 target_link_libraries(engine PRIVATE Vulkan::Vulkan)
+target_compile_options(engine PRIVATE -Werror=return-type)
 
 if(WIN32)
     target_link_libraries(engine PRIVATE user32)
