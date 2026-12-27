@@ -205,7 +205,7 @@ b8 platform_create_vulkan_surface(platform_state *plat_state,
     create_info.hinstance = state->h_instance;
     create_info.hwnd = state->hwnd;
 
-    VkResult result = VkCreateWin32SurfaceKHR(
+    VkResult result = vkCreateWin32SurfaceKHR(
         context->instance, &create_info, context->allocator, &state->surface);
     if (result != VK_SUCCESS) {
         RFATAL("Vulkan surface creation failed!");
