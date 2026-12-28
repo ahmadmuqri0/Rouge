@@ -5,82 +5,67 @@
 #include "platform/platform.h"
 
 // TODO: Custom string lib
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 struct memory_stats {
     u64 total_allocated;
     u64 tagged_allocations[MEMORY_TAG_MAX_TAGS];
 };
 
-static const char* memory_tag_strings[MEMORY_TAG_MAX_TAGS] = {
-    "UNKNOWN    ",
-    "ARRAY      ",
-    "LIST       ",
-    "DICT       ",
-    "RING_QUEUE ",
-    "BST        ",
-    "STRING     ",
-    "APPLICATION",
-    "JOB        ",
-    "TEXTURE    ",
-    "MAT_INST   ",
-    "RENDERER   ",
-    "GAME       ",
-    "TRANSFORM  ",
-    "ENTITY     ",
-    "ENTITY_NODE",
-    "SCENE      "
-};
+static const char *memory_tag_strings[MEMORY_TAG_MAX_TAGS] = {
+    "UNKNOWN    ", "ARRAY      ", "LIST       ", "DICT       ", "RING_QUEUE ",
+    "BST        ", "STRING     ", "APPLICATION", "JOB        ", "TEXTURE    ",
+    "MAT_INST   ", "RENDERER   ", "GAME       ", "TRANSFORM  ", "ENTITY     ",
+    "ENTITY_NODE", "SCENE      "};
 
 static struct memory_stats stats;
 
-void initialize_memory(void) {
-    platform_zero_memory(&stats, sizeof(stats));
-}
+void initialize_memory(void) { platform_zero_memory(&stats, sizeof(stats)); }
 
-void shutdown_memory(void) {
-}
+void shutdown_memory(void) {}
 
-void* ralloc(u64 size, memory_tag tag) {
+void *ralloc(u64 size, memory_tag tag) {
     if (tag == MEMORY_TAG_UKNOWN) {
-        RWARN("ralloc called using MEMORY_TAG_UKNOWN. Re-class this allocation.");
+        RWARN(
+            "ralloc called using MEMORY_TAG_UKNOWN. Re-class this allocation.");
     }
 
     stats.total_allocated += size;
     stats.tagged_allocations[tag] += size;
 
     // TODO: Memory allignment.
-    void* block = platform_allocate(size, FALSE);
+    void *block = platform_allocate(size, FALSE);
     platform_zero_memory(block, size);
     return block;
 }
 
-void rfree(void* block, u64 size, memory_tag tag) {
+void rfree(void *block, u64 size, memory_tag tag) {
     if (tag == MEMORY_TAG_UKNOWN) {
-        RWARN("ralloc called using MEMORY_TAG_UKNOWN. Re-class this allocation.");
+        RWARN(
+            "ralloc called using MEMORY_TAG_UKNOWN. Re-class this allocation.");
     }
 
     stats.total_allocated -= size;
     stats.tagged_allocations[tag] -= size;
-    
+
     // TODO: Memory allignment.
     platform_free(block, FALSE);
 }
 
-void* rmemzero(void* block, u64 size) {
+void *rmemzero(void *block, u64 size) {
     return platform_zero_memory(block, size);
 }
 
-void* rmemcpy(void* dest, void* source, u64 size) {
+void *rmemcpy(void *dest, void *source, u64 size) {
     return platform_copy_memory(dest, source, size);
 }
 
-void* rmemset(void* dest, i32 value, u64 size) { 
+void *rmemset(void *dest, i32 value, u64 size) {
     return platform_set_memory(dest, value, size);
 }
 
-char* get_memory_usage_str(void) {
+char *get_memory_usage_str(void) {
     const u64 gib = 1024 * 1024 * 1024;
     const u64 mib = 1024 * 1024;
     const u64 kib = 1024;
@@ -106,9 +91,10 @@ char* get_memory_usage_str(void) {
             amount = (float)stats.tagged_allocations[i];
         }
 
-        i32 length = snprintf(buffer + offset, 8000, " %s: %.2f%s\n", memory_tag_strings[i], amount, unit);
+        i32 length = snprintf(buffer + offset, 8000, " %s: %.2f%s\n",
+                              memory_tag_strings[i], amount, unit);
         offset += length;
     }
-    char* out_string = string_duplicate(buffer);
+    char *out_string = string_duplicate(buffer);
     return out_string;
 }

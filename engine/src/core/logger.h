@@ -25,14 +25,16 @@ typedef enum log_level {
 b8 initialize_logging(void);
 void shutdown_logging(void);
 
-RAPI void log_output(log_level level, const char* message, ...);
+RAPI void log_output(log_level level, const char *message, ...);
 
 // Logs a fatal-level message.
-#define RFATAL(message, ...) log_output(LOG_LEVEL_FATAL, message, ##__VA_ARGS__);
+#define RFATAL(message, ...)                                                   \
+    log_output(LOG_LEVEL_FATAL, message, ##__VA_ARGS__);
 
 #ifndef RERROR
 // Logs an error-level message.
-#define RERROR(message, ...) log_output(LOG_LEVEL_ERROR, message, ##__VA_ARGS__);
+#define RERROR(message, ...)                                                   \
+    log_output(LOG_LEVEL_ERROR, message, ##__VA_ARGS__);
 #endif
 
 #if LOG_WARN_ENABLED == 1
@@ -53,7 +55,8 @@ RAPI void log_output(log_level level, const char* message, ...);
 
 #if LOG_DEBUG_ENABLED == 1
 // Logs a debug-level message.
-#define RDEBUG(message, ...) log_output(LOG_LEVEL_DEBUG, message, ##__VA_ARGS__);
+#define RDEBUG(message, ...)                                                   \
+    log_output(LOG_LEVEL_DEBUG, message, ##__VA_ARGS__);
 #else
 // Does nothing when LOG_DEBUG_ENABLED != 1
 #define RDEBUG(message, ...)
@@ -61,7 +64,8 @@ RAPI void log_output(log_level level, const char* message, ...);
 
 #if LOG_TRACE_ENABLED == 1
 // Logs a trace-level message.
-#define RTRACE(message, ...) log_output(LOG_LEVEL_TRACE, message, ##__VA_ARGS__);
+#define RTRACE(message, ...)                                                   \
+    log_output(LOG_LEVEL_TRACE, message, ##__VA_ARGS__);
 #else
 // Does nothing when LOG_TRACE_ENABLED != 1
 #define RTRACE(message, ...)

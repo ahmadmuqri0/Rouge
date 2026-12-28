@@ -6,9 +6,10 @@
 #include "core/rmemory.h"
 
 // Backend render context.
-static renderer_backend* backend = 0;
+static renderer_backend *backend = 0;
 
-b8 renderer_initialize(const char* application_name, struct platform_state* plat_state) {
+b8 renderer_initialize(const char *application_name,
+                       struct platform_state *plat_state) {
     backend = ralloc(sizeof(renderer_backend), MEMORY_TAG_RENDERER);
 
     // TODO: make this configurable.
@@ -36,9 +37,9 @@ b8 renderer_end_frame(f32 delta_time) {
     b8 result = backend->end_frame(backend, delta_time);
     backend->frame_number++;
     return result;
-} 
+}
 
-b8 renderer_draw_frame(render_packet* packet) {
+b8 renderer_draw_frame(render_packet *packet) {
     // If begin frame returned successfully, mid_frame operations may continue.
     if (renderer_begin_frame(packet->delta_time)) {
 

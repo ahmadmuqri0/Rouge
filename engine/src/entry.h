@@ -6,7 +6,7 @@
 #include "game_types.h"
 
 // Externally-defined function to create a game.
-extern b8 create_game(game* out_game);
+extern b8 create_game(game *out_game);
 
 /*
  * The main entry point of the application.
@@ -23,7 +23,8 @@ int main(void) {
     }
 
     // Ensure the function pointers exist.
-    if (!game_inst.render || !game_inst.update || !game_inst.initialize || !game_inst.on_resize) {
+    if (!game_inst.render || !game_inst.update || !game_inst.initialize ||
+        !game_inst.on_resize) {
         RFATAL("The game's function pointers must be assigned!");
         return -2;
     }

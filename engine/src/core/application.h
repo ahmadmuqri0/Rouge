@@ -19,10 +19,9 @@ typedef struct application_config {
     i16 start_height;
 
     // The application name used in windowing, if applicable.
-    char* name;
+    char *name;
 } application_config;
 
-
-RAPI b8 application_create(struct game* game_inst);
+RAPI b8 application_create(struct game *game_inst);
 
 RAPI b8 application_run(void);

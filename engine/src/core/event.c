@@ -1,14 +1,14 @@
 #include "event.h"
-#include "core/rmemory.h"
 #include "containers/list.h"
+#include "core/rmemory.h"
 
 typedef struct registered_event {
-    void* listener;
+    void *listener;
     PFN_on_event callback;
 } registered_event;
 
 typedef struct event_code_entry {
-    registered_event* events;
+    registered_event *events;
 } event_code_entry;
 
 // This should be more than enough codes...
@@ -34,12 +34,13 @@ b8 event_initialize(void) {
     rmemzero(&state, sizeof(state));
 
     is_initialized = TRUE;
-    
+
     return TRUE;
 }
 
 void event_shutdown(void) {
-    // Free the events arrays. And objects printed to should be destroyed on their own.
+    // Free the events arrays. And objects printed to should be destroyed on
+    // their own.
     for (u16 i = 0; i < MAX_MESSAGE_CODES; ++i) {
         if (state.registered[i].events != 0) {
             list_destroy(state.registered[i].events);
@@ -48,7 +49,7 @@ void event_shutdown(void) {
     }
 }
 
-b8 event_register(u16 code, void* listener, PFN_on_event on_event) {
+b8 event_register(u16 code, void *listener, PFN_on_event on_event) {
     if (is_initialized == FALSE) {
         return FALSE;
     }
@@ -72,7 +73,7 @@ b8 event_register(u16 code, void* listener, PFN_on_event on_event) {
     return TRUE;
 }
 
-b8 event_unregister(u16 code, void* listener, PFN_on_event on_event) {
+b8 event_unregister(u16 code, void *listener, PFN_on_event on_event) {
     if (is_initialized == FALSE) {
         return FALSE;
     }
@@ -84,7 +85,7 @@ b8 event_unregister(u16 code, void* listener, PFN_on_event on_event) {
     }
 
     u64 registered_count = list_length(state.registered[code].events);
-    for(u64 i = 0; i < registered_count; ++i) {
+    for (u64 i = 0; i < registered_count; ++i) {
         registered_event e = state.registered[code].events[i];
         if (e.listener == listener && e.callback == on_event) {
             // Found one, remove it
@@ -98,7 +99,7 @@ b8 event_unregister(u16 code, void* listener, PFN_on_event on_event) {
     return FALSE;
 }
 
-b8 event_fire(u16 code, void* sender, event_context context) {
+b8 event_fire(u16 code, void *sender, event_context context) {
     if (is_initialized == FALSE) {
         return FALSE;
     }
@@ -109,7 +110,7 @@ b8 event_fire(u16 code, void* sender, event_context context) {
     }
 
     u64 registered_count = list_length(state.registered[code].events);
-    for(u64 i = 0; i < registered_count; ++i) {
+    for (u64 i = 0; i < registered_count; ++i) {
         registered_event e = state.registered[code].events[i];
         if (e.callback(code, sender, e.listener, context)) {
             // Message has been handled, do not send to other listeners.

@@ -3,16 +3,16 @@
 
 #include "core/logger.h"
 
-#include "platform/platform.h"
-#include "core/rmemory.h"
+#include "core/clock.h"
 #include "core/event.h"
 #include "core/input.h"
-#include "core/clock.h"
+#include "core/rmemory.h"
+#include "platform/platform.h"
 
 #include "renderer/renderer_fronted.h"
 
 typedef struct application_state {
-    game* game_inst;
+    game *game_inst;
     b8 is_running;
     b8 is_suspended;
     platform_state platform;
@@ -26,10 +26,12 @@ static b8 initialized = FALSE;
 static application_state app_state;
 
 // Event handlers
-b8 application_on_event(u16 code, void* sender, void* listener_list, event_context context);
-b8 applicatoin_on_key(u16 code, void* sender, void* listener_list, event_context context);
+b8 application_on_event(u16 code, void *sender, void *listener_list,
+                        event_context context);
+b8 applicatoin_on_key(u16 code, void *sender, void *listener_list,
+                      event_context context);
 
-b8 application_create(game* game_inst) {
+b8 application_create(game *game_inst) {
     if (initialized) {
         RERROR("application_create called more than once");
         return FALSE;
@@ -53,7 +55,8 @@ b8 application_create(game* game_inst) {
     app_state.is_suspended = FALSE;
 
     if (!event_initialize()) {
-        RERROR("Event system failed initialization. Application cannot continue.");
+        RERROR(
+            "Event system failed initialization. Application cannot continue.");
         return FALSE;
     }
 
@@ -61,13 +64,11 @@ b8 application_create(game* game_inst) {
     event_register(EVENT_CODE_KEY_PRESSED, 0, applicatoin_on_key);
     event_register(EVENT_CODE_KEY_RELEASED, 0, applicatoin_on_key);
 
-    if (!platform_startup(
-            &app_state.platform,
-            game_inst->app_config.name,
-            game_inst->app_config.start_pos_x,
-            game_inst->app_config.start_pos_y,
-            game_inst->app_config.start_width,
-            game_inst->app_config.start_height)) {
+    if (!platform_startup(&app_state.platform, game_inst->app_config.name,
+                          game_inst->app_config.start_pos_x,
+                          game_inst->app_config.start_pos_y,
+                          game_inst->app_config.start_width,
+                          game_inst->app_config.start_height)) {
         return FALSE;
     }
 
@@ -82,10 +83,11 @@ b8 application_create(game* game_inst) {
         return FALSE;
     }
 
-    app_state.game_inst->on_resize(app_state.game_inst, app_state.width, app_state.height);
+    app_state.game_inst->on_resize(app_state.game_inst, app_state.width,
+                                   app_state.height);
 
     initialized = TRUE;
-    
+
     return TRUE;
 }
 
@@ -175,22 +177,25 @@ b8 application_run(void) {
     return TRUE;
 }
 
-b8 application_on_event(u16 code, void* sender, void* listener_list, event_context context) {
+b8 application_on_event(u16 code, void *sender, void *listener_list,
+                        event_context context) {
     switch (code) {
-        case EVENT_CODE_APPLICATION_QUIT: {
-            RINFO("EVENT_CODE_APPLICATION_QUIT recieved, shutting down.\n");
-            app_state.is_running = FALSE;
-            return TRUE;
-        }
+    case EVENT_CODE_APPLICATION_QUIT: {
+        RINFO("EVENT_CODE_APPLICATION_QUIT recieved, shutting down.\n");
+        app_state.is_running = FALSE;
+        return TRUE;
+    }
     }
     return FALSE;
 }
 
-b8 applicatoin_on_key(u16 code, void* sender, void* listener_list, event_context context) {
+b8 applicatoin_on_key(u16 code, void *sender, void *listener_list,
+                      event_context context) {
     if (code == EVENT_CODE_KEY_PRESSED) {
         u16 key_code = context.data.u16[0];
         if (key_code == KEY_ESCAPE) {
-            // NOTE: Technically firing an event to itself, but there may be other listeners.
+            // NOTE: Technically firing an event to itself, but there may be
+            // other listeners.
             event_context data = {};
             event_fire(EVENT_CODE_APPLICATION_QUIT, 0, data);
 
