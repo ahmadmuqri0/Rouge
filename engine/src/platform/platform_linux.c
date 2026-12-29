@@ -1,19 +1,19 @@
+#include "defines.h"
 #include "platform.h"
 
 #if RPLATFORM_LINUX
 
+#include "containers/list.h"
 #include "core/event.h"
 #include "core/input.h"
 #include "core/logger.h"
 
-#include <X11/X.h>
 #include <X11/XKBlib.h>
 #include <X11/Xlib-xcb.h>
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
 #include <sys/time.h>
 #include <xcb/xcb.h>
-#include <xcb/xproto.h>
 
 #if _POSIX_C_SOURCE >= 199309L
 #include <time.h>
@@ -25,6 +25,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define VK_USE_PLATFORM_XCB_KHR
+#include "renderer/vulkan/vulkan_platform.h"
+#include "renderer/vulkan/vulkan_types.inl"
+#include <vulkan/vulkan.h>
+
 typedef struct internal_state {
     Display *display;
     xcb_connection_t *connection;
@@ -32,6 +37,7 @@ typedef struct internal_state {
     xcb_screen_t *screen;
     xcb_atom_t wm_protocols;
     xcb_atom_t wm_delete_win;
+    VkSurfaceKHR surface;
 } internal_state;
 
 keys translate_keycode(u32 x_keycode);
@@ -263,6 +269,28 @@ void platform_sleep(u64 ms) {
     }
     usleep((ms % 1000) * 1000);
 #endif
+}
+
+void platform_get_required_extension_names(const char ***names_list) {
+    list_push(*names_list, &"VK_KHR_xcb_surface");
+}
+
+b8 platform_create_vulkan_surface(platform_state *plat_state,
+                                  vulkan_context *context) {
+    internal_state *state = (internal_state *)plat_state->internal_state;
+    VkXcbSurfaceCreateInfoKHR create_info = {
+        VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR};
+    create_info.connection = state->connection;
+    create_info.window = state->window;
+
+    VkResult result = vkCreateXcbSurfaceKHR(
+        context->instance, &create_info, context->allocator, &state->surface);
+    if (result != VK_SUCCESS) {
+        RFATAL("Vulkan surface creation failed!");
+        return FALSE;
+    }
+    context->surface = state->surface;
+    return TRUE;
 }
 
 keys translate_keycode(u32 x_keycode) {
